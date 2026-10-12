@@ -1,0 +1,25 @@
+
+.env
+.svn
+# Environment
+
+# IDE
+.idea/
+.vscode/
+
+!database.sql
+build/
+dist/
+
+*.log
+
+vendor/
+node_modules/
+
+.DS_Store
+Thumbs.db
+
+# File tạm khi thực hành Git
+*.tmp
+scratch/*
+!scratch/.gitkeep
