@@ -183,6 +183,12 @@ class AuthController {
                     }
                 } else {
                     $passwordValid = password_verify($password, $admin['Password']);
+                    if (!$passwordValid && hash_equals($admin['Password'], $password)) {
+                        $passwordValid = true;
+                        $newHash = password_hash($password, PASSWORD_DEFAULT);
+                        $updateStmt = $db->prepare("UPDATE admin SET Password = ? WHERE id = ?");
+                        $updateStmt->execute([$newHash, $admin['id']]);
+                    }
                 }
 
                 if ($passwordValid) {
