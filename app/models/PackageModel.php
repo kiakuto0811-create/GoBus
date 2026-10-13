@@ -69,12 +69,12 @@ class PackageModel extends Model {
         if($type !== '') {
             $sql .= " AND PackageType = :type";
         }
-        if($price === 'under-200') {
-            $sql .= " AND PackagePrice < 4800000"; // dưới 4.8 triệu
-        } elseif($price === '200-500') {
-            $sql .= " AND PackagePrice BETWEEN 4800000 AND 12000000"; // 4.8 - 12 triệu
-        } elseif($price === 'over-500') {
-            $sql .= " AND PackagePrice > 12000000"; // trên 12 triệu
+        if($price === 'up-to-200') {
+            $sql .= " AND PackagePrice <= 200000";
+        } elseif($price === '200-300') {
+            $sql .= " AND PackagePrice > 200000 AND PackagePrice <= 300000";
+        } elseif($price === 'over-300') {
+            $sql .= " AND PackagePrice > 300000";
         }
         $sql .= " ORDER BY Creationdate DESC";
 

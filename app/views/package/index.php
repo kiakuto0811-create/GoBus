@@ -45,15 +45,15 @@
 							<option value="" <?php if ($data["priceFilter"] === "") {
 													echo "selected";
 												} ?>>Bất kỳ</option>
-							<option value="under-200" <?php if ($data["priceFilter"] === "under-200") {
+							<option value="up-to-200" <?php if ($data["priceFilter"] === "up-to-200") {
 															echo "selected";
-														} ?>>Dưới 4.800.000 đ</option>
-							<option value="200-500" <?php if ($data["priceFilter"] === "200-500") {
+														} ?>>Đến 200.000 đ</option>
+							<option value="200-300" <?php if ($data["priceFilter"] === "200-300") {
 														echo "selected";
-													} ?>>4.800.000 đ - 12.000.000 đ</option>
-							<option value="over-500" <?php if ($data["priceFilter"] === "over-500") {
+														} ?>>Trên 200.000 đ - 300.000 đ</option>
+							<option value="over-300" <?php if ($data["priceFilter"] === "over-300") {
 															echo "selected";
-														} ?>>Trên 12.000.000 đ</option>
+														} ?>>Trên 300.000 đ</option>
 						</select>
 					</div>
 					<div class="form-group" style="align-self:flex-end;">
