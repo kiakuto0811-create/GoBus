@@ -45,7 +45,14 @@ class UserAccountController {
                     b.UpdationDate    AS upddate,
                     b.Comment         AS comment,
                     b.CustomerMessage AS customermessage,
-                    COALESCE(p.PackageName, 'Gói tour đã bị xóa') AS packagename,
+                    CASE b.PackageId
+                        WHEN 201 THEN 'Hà Nội - Thanh Hóa'
+                        WHEN 202 THEN 'Hà Nội - Thành phố Hồ Chí Minh'
+                        WHEN 203 THEN 'Hà Nội - Nghệ An'
+                        WHEN 204 THEN 'Hà Nội - Bắc Ninh'
+                        WHEN 205 THEN 'Hà Nội - Nam Định'
+                        ELSE COALESCE(p.PackageName, 'Gói tour đã bị xóa')
+                    END AS packagename,
                     p.PackagePrice    AS packageprice,
                     b.AdminNotes      AS admin_notes,
                     (SELECT COUNT(*) FROM tblreviews r WHERE r.BookingId = b.BookingId) AS hasreview
