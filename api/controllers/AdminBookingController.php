@@ -38,20 +38,22 @@ class AdminBookingController {
                     b.total_amount AS TotalAmount,
                     b.status,
                     DATE_FORMAT(b.created_at, '%d/%m/%Y %H:%i') AS RegDateFormatted,
+                    b.passenger_count AS PassengerCount,
                     (SELECT COUNT(*) FROM bus_booking_seats seats
                      WHERE seats.booking_id = b.booking_id) AS SeatCount,
-                    (SELECT CONCAT(r.origin, ' - ', r.destination)
+                    COALESCE(CONCAT(route.origin, ' - ', route.destination), (SELECT CONCAT(r.origin, ' - ', r.destination)
                      FROM bus_booking_seats seats
                      JOIN bus_trips t ON t.trip_id = seats.trip_id
                      JOIN bus_routes r ON r.route_id = t.route_id
                      WHERE seats.booking_id = b.booking_id
-                     ORDER BY seats.booking_seat_id LIMIT 1) AS RouteName,
-                    (SELECT DATE_FORMAT(t.departure_at, '%d/%m/%Y %H:%i')
+                     ORDER BY seats.booking_seat_id LIMIT 1)) AS RouteName,
+                    COALESCE(DATE_FORMAT(b.departure_at, '%d/%m/%Y %H:%i'), (SELECT DATE_FORMAT(t.departure_at, '%d/%m/%Y %H:%i')
                      FROM bus_booking_seats seats
                      JOIN bus_trips t ON t.trip_id = seats.trip_id
                      WHERE seats.booking_id = b.booking_id
-                     ORDER BY seats.booking_seat_id LIMIT 1) AS DepartureFormatted
+                     ORDER BY seats.booking_seat_id LIMIT 1)) AS DepartureFormatted
                 FROM bus_bookings b
+                 LEFT JOIN bus_routes route ON route.route_id = b.route_id
                 WHERE 1=1";
 
         $params = [];
@@ -83,15 +85,17 @@ class AdminBookingController {
                     b.total_amount AS TotalAmount,
                     b.status,
                     b.admin_notes AS AdminRemark,
+                    b.passenger_count AS PassengerCount,
                     DATE_FORMAT(b.created_at, '%d/%m/%Y %H:%i') AS RegDateFormatted,
-                    DATE_FORMAT(t.departure_at, '%d/%m/%Y %H:%i') AS DepartureFormatted,
+                    COALESCE(DATE_FORMAT(b.departure_at, '%d/%m/%Y %H:%i'), DATE_FORMAT(t.departure_at, '%d/%m/%Y %H:%i')) AS DepartureFormatted,
                     DATE_FORMAT(t.arrival_at, '%d/%m/%Y %H:%i') AS ArrivalFormatted,
-                    r.origin AS Origin,
-                    r.destination AS Destination,
+                    COALESCE(request_route.origin, trip_route.origin) AS Origin,
+                    COALESCE(request_route.destination, trip_route.destination) AS Destination,
                     buses.license_plate AS BusPlate,
                     buses.bus_type AS BusType
                 FROM bus_bookings b
                 LEFT JOIN tblusers u ON u.id = b.user_id
+                LEFT JOIN bus_routes request_route ON request_route.route_id = b.route_id
                 LEFT JOIN (
                     SELECT booking_id, MIN(booking_seat_id) AS booking_seat_id
                     FROM bus_booking_seats
@@ -99,7 +103,7 @@ class AdminBookingController {
                 ) first_seat ON first_seat.booking_id = b.booking_id
                 LEFT JOIN bus_booking_seats seats ON seats.booking_seat_id = first_seat.booking_seat_id
                 LEFT JOIN bus_trips t ON t.trip_id = seats.trip_id
-                LEFT JOIN bus_routes r ON r.route_id = t.route_id
+                LEFT JOIN bus_routes trip_route ON trip_route.route_id = t.route_id
                 LEFT JOIN buses ON buses.bus_id = t.bus_id
                 WHERE b.booking_id = ? LIMIT 1";
 
@@ -152,7 +156,7 @@ class AdminBookingController {
 
         try {
             $this->db->beginTransaction();
-            $stmt = $this->db->prepare("SELECT status, admin_notes FROM bus_bookings WHERE booking_id = ? FOR UPDATE");
+            $stmt = $this->db->prepare("SELECT status, admin_notes, legacy_booking_id FROM bus_bookings WHERE booking_id = ? FOR UPDATE");
             $stmt->execute([$id]);
             $booking = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!$booking) {
@@ -191,6 +195,18 @@ class AdminBookingController {
                  WHERE booking_id = ?"
             );
             $updateStmt->execute([$status, $note, $id]);
+
+            if (!empty($booking['legacy_booking_id'])) {
+                $legacyStatuses = [
+                    'pending' => 0,
+                    'confirmed' => 1,
+                    'cancelled' => 2,
+                    'completed' => 3
+                ];
+                $legacyStmt = $this->db->prepare('UPDATE tblbooking SET status = ? WHERE BookingId = ?');
+                $legacyStmt->execute([$legacyStatuses[$status], $booking['legacy_booking_id']]);
+            }
+
             $this->db->commit();
 
             Response::success(null, 'Cập nhật vé xe thành công');
