@@ -4,7 +4,7 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>GoTravel | Danh sách tour</title>
+	<title>GoBus | Danh sách dịch vụ</title>
 	<link rel="stylesheet" href="<?php echo BASE_URL; ?>public/css/style.css?v=3.0">
 	<link rel="stylesheet" href="<?php echo BASE_URL; ?>public/css/modern-tour-cards.css?v=1.0">
 	<link rel="stylesheet" href="<?php echo BASE_URL; ?>public/css/tour-card-sample.css?v=1.2">
@@ -15,8 +15,8 @@
 	<main class="page">
 		<div class="container">
 			<section class="page-head">
-				<h1>Gói du lịch</h1>
-				<p>Chọn tour phù hợp với ngân sách và lịch trình của bạn.</p>
+				<h1>Dịch vụ xe khách</h1>
+				<p>Chọn tuyến xe phù hợp với hành trình và mức giá bạn đang tìm.</p>
 			</section>
 
 			<section class="card">
@@ -25,10 +25,10 @@
 						<label for="keyword">Từ khóa</label>
 						<input type="text" id="keyword" name="keyword" value="<?php echo htmlentities(
 																					$data["keyword"],
-																				); ?>" placeholder="Tên tour, địa điểm">
+															); ?>" placeholder="Tìm tuyến hoặc điểm đến">
 					</div>
 					<div class="form-group">
-						<label for="type">Loại gói tour</label>
+						<label for="type">Loại dịch vụ</label>
 						<select id="type" name="type">
 							<option value="">Tất cả</option>
 							<?php foreach($data['types'] as $type): ?>
@@ -40,7 +40,7 @@
 						</select>
 					</div>
 					<div class="form-group">
-						<label for="price">Ngân sách</label>
+						<label for="price">Mức giá</label>
 						<select id="price" name="price">
 							<option value="" <?php if ($data["priceFilter"] === "") {
 													echo "selected";
@@ -64,33 +64,33 @@
 
 			<section class="card" style="margin-top:1.5rem;">
 				<?php if (count($data["packages"])): ?>
+					<?php
+					$routeTitles = [
+						'Hà Nội - Thanh Hóa',
+						'Hà Nội - Thành phố Hồ Chí Minh',
+						'Hà Nội - Nghệ An',
+						'Hà Nội - Bắc Ninh',
+						'Hà Nội - Nam Định'
+					];
+					?>
 					<div class="tour-grid">
-						<?php foreach ($data["packages"] as $package): ?>
+						<?php foreach ($data["packages"] as $index => $package): ?>
+							<?php $routeTitle = $routeTitles[$index % count($routeTitles)]; ?>
 							<div class="tour-card">
 								<div class="badge"><?php echo htmlentities($package->PackageType); ?></div>
 
 								<div class="tour-card__media">
 									<img src="<?php echo BASE_URL; ?>admin/packageimages/<?php echo htmlentities($package->PackageImage); ?>"
-										alt="<?php echo htmlentities($package->PackageName); ?>">
-
-									<div class="tour-card__duration">
-										<i class="fas fa-calendar-alt"></i>
-										<span><?php echo htmlentities($package->TourDuration); ?></span>
-									</div>
+										alt="<?php echo htmlentities($routeTitle); ?>">
 								</div>
 
 								<div class="tour-card__content">
 									<div class="tour-card__location">
-										<i class="fas fa-map-marker-alt"></i>
-										<span><?php echo htmlentities($package->PackageLocation); ?></span>
-									</div>
-									<div class="tour-card__location">
 										<i class="fas fa-tag"></i>
-										<span>Loại gói: <?php echo htmlentities($package->PackageType); ?></span>
+										<span>Loại dịch vụ: <?php echo htmlentities($package->PackageType); ?></span>
 									</div>
 
-									<h3 class="tour-card__title"><?php echo htmlentities($package->PackageName); ?></h3>
-									<p class="tour-card__desc"><?php echo htmlentities($package->PackageFetures); ?></p>
+									<h3 class="tour-card__title"><?php echo htmlentities($routeTitle); ?></h3>
 
 									<div class="tour-card__footer">
 										<div>
@@ -106,7 +106,7 @@
 						<?php endforeach; ?>
 					</div>
 				<?php else: ?>
-					<div class="empty-state">Không tìm thấy tour phù hợp. Hãy thử thay đổi bộ lọc.</div>
+					<div class="empty-state">Không tìm thấy dịch vụ phù hợp. Hãy thử thay đổi bộ lọc.</div>
 				<?php endif; ?>
 			</section>
 		</div>
