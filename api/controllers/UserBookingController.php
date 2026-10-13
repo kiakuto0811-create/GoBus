@@ -52,6 +52,17 @@ class UserBookingController {
             Response::error(Messages::ERROR_INVALID_DATA, null, 400);
         }
 
+        $routeDestinations = [
+            201 => 'Thanh Hóa',
+            202 => 'Thành phố Hồ Chí Minh',
+            203 => 'Nghệ An',
+            204 => 'Bắc Ninh',
+            205 => 'Nam Định'
+        ];
+        if (!isset($routeDestinations[$pid])) {
+            Response::error(Messages::TOUR_NOT_FOUND, null, 404);
+        }
+
         $stmt = $this->db->prepare("SELECT PackagePrice FROM tbltourpackages WHERE PackageId = ?");
         $stmt->execute([$pid]);
         $package = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -63,24 +74,66 @@ class UserBookingController {
         $totalprice = $package['PackagePrice'] * $numberofpeople;
 
         try {
-            $stmt = $this->db->prepare("INSERT INTO tblbooking (PackageId, UserEmail, FromDate, ToDate, Comment, NumberOfPeople, TotalPrice, status) VALUES (?, ?, ?, ?, ?, ?, ?, 0)");
-            $stmt->execute([
+            $userStmt = $this->db->prepare("SELECT id, FullName, MobileNumber FROM tblusers WHERE EmailId = ? LIMIT 1");
+            $userStmt->execute([$this->userEmail]);
+            $user = $userStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$user) {
+                Response::error(Messages::ERROR_INVALID_DATA, null, 400);
+            }
+
+            $routeStmt = $this->db->prepare("SELECT route_id FROM bus_routes WHERE origin = ? AND destination = ? AND is_active = 1 LIMIT 1");
+            $routeStmt->execute(['Hà Nội', $routeDestinations[$pid]]);
+            $routeId = $routeStmt->fetchColumn();
+            if (!$routeId) {
+                Response::error('Tuyến xe chưa được cấu hình. Vui lòng liên hệ quản trị viên.', null, 409);
+            }
+
+            $departureAt = $departureDate . ' 00:00:00';
+            $this->db->beginTransaction();
+
+            $legacyStmt = $this->db->prepare("INSERT INTO tblbooking (PackageId, UserEmail, FromDate, ToDate, Comment, NumberOfPeople, TotalPrice, status) VALUES (?, ?, ?, ?, ?, ?, ?, 0)");
+            $legacyStmt->execute([
                 $pid,
                 $this->userEmail,
                 $departureDate,
-                $departureDate, // Use same date
+                $departureDate,
                 $comment,
                 $numberofpeople,
                 $totalprice
             ]);
-            $lastInsertId = $this->db->lastInsertId();
+            $legacyBookingId = (int)$this->db->lastInsertId();
 
-            if ($lastInsertId) {
-                Response::success(['bookingId' => $lastInsertId], Messages::BOOKING_SUCCESS);
-            } else {
-                Response::error(Messages::ERROR_SYSTEM, null, 500);
-            }
+            $bookingCode = 'GB' . date('ymd') . strtoupper(bin2hex(random_bytes(4)));
+            $busStmt = $this->db->prepare(
+                "INSERT INTO bus_bookings
+                    (booking_code, user_id, route_id, departure_at, passenger_count, legacy_booking_id,
+                     contact_name, contact_phone, contact_email, total_amount, status)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
+            );
+            $busStmt->execute([
+                $bookingCode,
+                $user['id'],
+                $routeId,
+                $departureAt,
+                $numberofpeople,
+                $legacyBookingId,
+                $user['FullName'],
+                $user['MobileNumber'],
+                $this->userEmail,
+                $totalprice
+            ]);
+            $busBookingId = (int)$this->db->lastInsertId();
+            $this->db->commit();
+
+            Response::success([
+                'bookingId' => $legacyBookingId,
+                'busBookingId' => $busBookingId,
+                'bookingCode' => $bookingCode
+            ], Messages::BOOKING_SUCCESS);
         } catch (\Exception $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
             Response::error(Messages::ERROR_DATABASE, null, 500);
         }
     }
@@ -127,6 +180,12 @@ class UserBookingController {
                 $updStmt = $this->db->prepare("UPDATE tblbooking SET status = ?, CancelledBy = ?, CancelReason = ? WHERE BookingId = ? AND UserEmail = ?");
                 
                 if ($updStmt->execute([$status, $cancelby, $cancelReason, $bookingId, $this->userEmail])) {
+                    $busCancelStmt = $this->db->prepare(
+                        "UPDATE bus_bookings
+                         SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP
+                         WHERE legacy_booking_id = ? AND status = 'pending'"
+                    );
+                    $busCancelStmt->execute([$bookingId]);
                     Response::success(null, Messages::BOOKING_CANCEL_SUCCESS);
                 } else {
                     Response::error(Messages::ERROR_SYSTEM, null, 500);
