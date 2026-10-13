@@ -12,6 +12,7 @@ class PackageController extends Controller {
 
         $data = [
             'packages' => $packages,
+            'routeTitles' => $packageModel->getRouteTitles(),
             'types' => $types,
             'keyword' => $keyword,
             'typeFilter' => $typeFilter,

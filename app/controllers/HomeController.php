@@ -20,6 +20,7 @@ class HomeController extends Controller {
         // Prepare data for the view
         $data = [
             'packages' => $packages,
+            'routeTitles' => $packageModel->getRouteTitles(),
             'locations' => $locations,
             'types' => $types,
             'currentPage' => $currentPage,

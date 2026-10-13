@@ -64,18 +64,9 @@
 
 			<section class="card" style="margin-top:1.5rem;">
 				<?php if (count($data["packages"])): ?>
-					<?php
-					$routeTitles = [
-						'Hà Nội - Thanh Hóa',
-						'Hà Nội - Thành phố Hồ Chí Minh',
-						'Hà Nội - Nghệ An',
-						'Hà Nội - Bắc Ninh',
-						'Hà Nội - Nam Định'
-					];
-					?>
 					<div class="tour-grid">
-						<?php foreach ($data["packages"] as $index => $package): ?>
-							<?php $routeTitle = $routeTitles[$index % count($routeTitles)]; ?>
+						<?php foreach ($data["packages"] as $package): ?>
+							<?php $routeTitle = $data['routeTitles'][$package->PackageId] ?? $package->PackageName; ?>
 							<div class="tour-card">
 								<div class="badge"><?php echo htmlentities($package->PackageType); ?></div>
 
