@@ -4,7 +4,7 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>GoTravel | Chi tiết gói tour</title>
+	<title>GoBus | Chi tiết tuyến xe</title>
 	<link rel="stylesheet" href="<?php echo BASE_URL; ?>public/css/style.css?v=6.0">
 	<link rel="stylesheet" href="<?php echo BASE_URL; ?>public/css/itinerary-carousel.css?v=14.0">
 	<link rel="stylesheet" href="<?php echo BASE_URL; ?>public/css/wishlist-button.css?v=1.0">
@@ -15,8 +15,8 @@
 	<main class="page">
 		<div class="container">
 			<section class="page-head">
-				<h1>Chi tiết gói tour</h1>
-				<p>Thông tin rõ ràng giúp bạn quyết định dễ dàng.</p>
+				<h1>Chi tiết tuyến xe</h1>
+				<p>Thông tin tuyến đường và mức giá tham khảo.</p>
 			</section>
 			<?php if (
 				$data["error"]
@@ -30,6 +30,8 @@
 
 			<?php if ($data["package"]): ?>
 				<?php
+				$routeTitle = $data['routeTitles'][$data['package']->PackageId] ?? $data['package']->PackageName;
+				$isBusRoute = isset($data['routeTitles'][$data['package']->PackageId]);
 				$averageInfo = $data["averageInfo"] ?? null;
 				$reviews = $data["reviews"] ?? [];
 				$ratingBreakdown = $data["ratingBreakdown"] ?? [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
@@ -40,28 +42,19 @@
 					<section class="card">
 						<img src="<?php echo BASE_URL; ?>admin/packageimages/<?php echo htmlentities(
 																					$data["package"]->PackageImage,
-																				); ?>" alt="<?php echo htmlentities($data["package"]->PackageName); ?>">
-						<h2><?php echo htmlentities($data["package"]->PackageName); ?></h2>
+																				); ?>" alt="<?php echo htmlentities($routeTitle); ?>">
+										<h2><?php echo htmlentities($routeTitle); ?></h2>
 						<p class="badge"><?php echo Helper::formatPackageId($data["package"]->PackageId); ?></p>
 
 						<!-- Wishlist Button - Đẹp mắt và rõ ràng -->
 						<button class="wishlist-btn" data-package-id="<?php echo htmlentities($data["package"]->PackageId); ?>" id="wishlistBtn">
 							<i class="fas fa-heart"></i>
-							<span class="wishlist-text">Lưu tour yêu thích</span>
+							<span class="wishlist-text">Lưu tuyến yêu thích</span>
 						</button>
 						<ul class="summary-list">
-							<li><span class="summary-label-with-help">Loại gói <button type="button" class="package-type-help-icon" onclick="openPackageTypeModal()" title="Xem chi tiết mô tả loại gói" aria-label="Xem mô tả loại gói">?</button></span><strong><?php echo htmlentities(
-																	$data["package"]->PackageType,
-																); ?></strong></li>
-							<li><span>Địa điểm</span><strong><?php echo htmlentities(
-																	$data["package"]->PackageLocation,
-																); ?></strong></li>
-							<li><span>Thời gian tour</span><strong><?php echo htmlentities(
-																		$data["package"]->TourDuration,
-																	); ?></strong></li>
-							<li><span>Giá</span><strong><?php echo Controller::formatVND($data["package"]->PackagePrice); ?></strong></li>
+							<li><span>Tuyến xe</span><strong><?php echo htmlentities($routeTitle); ?></strong></li>
+							<li><span><?php echo $isBusRoute ? 'Giá tham khảo' : 'Giá'; ?></span><strong><?php echo Controller::formatVND($data["package"]->PackagePrice); ?></strong></li>
 						</ul>
-						<p><?php echo htmlentities($data["package"]->PackageFetures); ?></p>
 					</section>
 					<section class="card">
 						<h3>Đặt tour</h3>

@@ -36,6 +36,7 @@ class PackageController extends Controller {
 
         $data = [
             'package' => $package,
+            'routeTitles' => $packageModel->getRouteTitles(),
             'itineraries' => $itineraries,
             'reviews' => $reviews,
             'averageInfo' => $averageInfo,
