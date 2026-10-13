@@ -3,7 +3,7 @@
 		<span>☰</span>
 		Menu
 	</button>
-	<div class="admin-header__brand">GoTravel Admin</div>
+	<div class="admin-header__brand">GoBus Admin</div>
 	<div class="admin-header__actions">
 		<div class="admin-profile">
 			<button class="admin-profile__toggle" type="button" data-profile-toggle aria-expanded="false">
