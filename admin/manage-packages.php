@@ -1,80 +1,90 @@
 <?php
 session_start();
-error_reporting(0);
 include('includes/config.php');
-require_once dirname(__DIR__) . '/core/Helper.php';
-if(strlen($_SESSION['alogin'])==0)
-{	
-header('location:index.php');
-exit;
+if (empty($_SESSION['alogin'])) {
+	header('location:index.php');
+	exit;
 }
 
-// PHP Query đã được gỡ bỏ. Dữ liệu sẽ được load qua REST API bằng Javascript.
+$error = '';
+$message = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+	$action = $_POST['action'] ?? '';
+	if ($action === 'create-route') {
+		$origin = trim($_POST['origin'] ?? '');
+		$destination = trim($_POST['destination'] ?? '');
+		$distance = trim($_POST['distance_km'] ?? '');
+		$duration = trim($_POST['estimated_minutes'] ?? '');
+		if ($origin === '' || $destination === '' || mb_strtolower($origin) === mb_strtolower($destination)) {
+			$error = 'Vui lòng nhập điểm đi và điểm đến khác nhau.';
+		} elseif (($distance !== '' && (!is_numeric($distance) || (float)$distance <= 0)) || ($duration !== '' && (!ctype_digit($duration) || (int)$duration <= 0))) {
+			$error = 'Khoảng cách và thời gian dự kiến phải là số dương.';
+		} else {
+			try {
+				$stmt = $dbh->prepare('INSERT INTO bus_routes (origin, destination, distance_km, estimated_minutes) VALUES (?, ?, ?, ?)');
+				$stmt->execute([$origin, $destination, $distance === '' ? null : $distance, $duration === '' ? null : (int)$duration]);
+				$message = 'Đã thêm tuyến xe.';
+			} catch (PDOException $exception) {
+				$error = $exception->getCode() === '23000' ? 'Tuyến này đã tồn tại.' : 'Không thể thêm tuyến xe lúc này.';
+			}
+		}
+	} elseif ($action === 'toggle-route') {
+		$routeId = filter_input(INPUT_POST, 'route_id', FILTER_VALIDATE_INT);
+		if ($routeId) {
+			$stmt = $dbh->prepare('UPDATE bus_routes SET is_active = 1 - is_active WHERE route_id = ?');
+			$stmt->execute([$routeId]);
+			$message = 'Đã cập nhật trạng thái tuyến.';
+		}
+	}
+}
 
+$routes = $dbh->query('SELECT route_id, origin, destination, distance_km, estimated_minutes, is_active FROM bus_routes ORDER BY origin, destination')->fetchAll(PDO::FETCH_OBJ);
+$pageTitle = 'GoBus Admin | Quản lý tuyến xe';
+$currentPage = 'manage-packages';
 include('includes/layout-start.php');
 ?>
 		<section class="admin-page-head">
 			<div>
-				<h1>Quản lý gói tour</h1>
-				<p>Danh sách tất cả gói tour đang có trên hệ thống.</p>
+				<h1>Quản lý tuyến xe</h1>
+				<p>Thêm tuyến và bật/tắt khả năng khai thác tuyến.</p>
 			</div>
-			<a class="btn btn-primary" href="<?php echo BASE_URL; ?>admin/create-package.php">+ Tạo gói tour</a>
 		</section>
-		<?php if($error){?><div class="alert error"><?php echo htmlentities($error); ?></div><?php } ?>
-		<?php if($msg){?><div class="alert success"><?php echo htmlentities($msg); ?></div><?php } ?>
-		
-		<!-- Search Form -->
-		<section class="card" style="margin-bottom: 1.5rem;">
-			<form id="search-form-admin" class="form-stack">
-				<div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
-					<div class="form-group">
-						<label for="search">Tìm theo mã/ tên gói</label>
-						<input type="text" name="search" id="search" placeholder="Nhập mã hoặc tên gói tour..." value="<?php echo htmlentities($search); ?>">
-					</div>
-					<div class="form-group">
-						<label for="type">Loại gói</label>
-						<select name="type" id="type">
-							<option value="">-- Tất cả loại gói --</option>
-							<option value="economy">Tour tiết kiệm</option>
-							<option value="standard">Tour tiêu chuẩn</option>
-							<option value="premium">Tour cao cấp</option>
-							<option value="private">Tour riêng</option>
-						</select>
-					</div>
-					<div class="form-group">
-						<label for="location">Địa điểm</label>
-						<input type="text" name="location" id="location" placeholder="VD: Hà Nội, Đà Nẵng..." value="<?php echo htmlentities($searchLocation); ?>">
-					</div>
-				</div>
-				<div style="display: flex; gap: 0.5rem;">
-					<button type="submit" class="btn btn-primary">🔍 Tìm kiếm</button>
-					<a href="<?php echo BASE_URL; ?>admin/manage-packages.php" class="btn btn-ghost">Xóa bộ lọc</a>
-				</div>
+		<?php if ($error !== ''): ?><div class="alert error"><?php echo htmlentities($error); ?></div><?php endif; ?>
+		<?php if ($message !== ''): ?><div class="alert success"><?php echo htmlentities($message); ?></div><?php endif; ?>
+
+		<section class="card">
+			<h2>Thêm tuyến</h2>
+			<form method="post" class="form-grid">
+				<input type="hidden" name="action" value="create-route">
+				<div class="form-group"><label for="origin">Điểm đi</label><input id="origin" name="origin" maxlength="120" required></div>
+				<div class="form-group"><label for="destination">Điểm đến</label><input id="destination" name="destination" maxlength="120" required></div>
+				<div class="form-group"><label for="distance_km">Khoảng cách (km)</label><input id="distance_km" name="distance_km" type="number" min="0.01" step="0.01"></div>
+				<div class="form-group"><label for="estimated_minutes">Thời gian dự kiến (phút)</label><input id="estimated_minutes" name="estimated_minutes" type="number" min="1" step="1"></div>
+				<div class="form-group" style="align-self:flex-end;"><button class="btn btn-primary" type="submit">Thêm tuyến</button></div>
 			</form>
 		</section>
-		
-		<section class="card">
-			<div class="table-responsive">
-				<table class="table">
-					<thead>
+
+		<section class="card" style="margin-top:1.5rem;">
+			<h2>Các tuyến hiện có</h2>
+			<div class="table-responsive"><table class="table">
+				<thead><tr><th>Mã</th><th>Điểm đi</th><th>Điểm đến</th><th>Km</th><th>Phút</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+				<tbody>
+					<?php if ($routes): foreach ($routes as $route): ?>
 						<tr>
-							<th>Mã gói tour</th>
-							<th>Tên gói</th>
-							<th>Loại gói</th>
-							<th>Địa điểm</th>
-							<th>Thời gian tour</th>
-							<th>Giá (VNĐ)</th>
-							<th>Ngày tạo</th>
-							<th>Thao tác</th>
+							<td><?php echo (int)$route->route_id; ?></td>
+							<td><?php echo htmlentities($route->origin); ?></td>
+							<td><?php echo htmlentities($route->destination); ?></td>
+							<td><?php echo $route->distance_km === null ? '—' : htmlentities($route->distance_km); ?></td>
+							<td><?php echo $route->estimated_minutes === null ? '—' : (int)$route->estimated_minutes; ?></td>
+							<td><?php echo $route->is_active ? 'Đang mở' : 'Đã tắt'; ?></td>
+							<td><form method="post"><input type="hidden" name="action" value="toggle-route"><input type="hidden" name="route_id" value="<?php echo (int)$route->route_id; ?>"><button class="btn btn-ghost" type="submit"><?php echo $route->is_active ? 'Tắt tuyến' : 'Mở tuyến'; ?></button></form></td>
 						</tr>
-					</thead>
-					<tbody>
-					<!-- Nội dung bảng sẽ được render bởi Javascript (admin-tours.js) -->
-					</tbody>
-				</table>
-			</div>
+					<?php endforeach; else: ?>
+						<tr><td colspan="7"><div class="empty-state">Chưa có tuyến xe. Thêm tuyến đầu tiên ở biểu mẫu phía trên.</div></td></tr>
+					<?php endif; ?>
+				</tbody>
+			</table></div>
 		</section>
 	</main>
 </div>
-<script src="<?php echo BASE_URL; ?>assets/js/api/admin-tours.js"></script>
-<?php include('includes/layout-end.php');?>
+<?php include('includes/layout-end.php'); ?>
