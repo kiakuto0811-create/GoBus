@@ -100,14 +100,24 @@
 				<a href="<?php echo BASE_URL; ?>package">Xem danh mục</a>
 			</div>
 			<?php if (count($data["packages"])): ?>
+				<?php
+				$routeTitles = [
+					'Hà Nội - Thanh Hóa',
+					'Hà Nội - Thành phố Hồ Chí Minh',
+					'Hà Nội - Nghệ An',
+					'Hà Nội - Bắc Ninh',
+					'Hà Nội - Nam Định'
+				];
+				?>
 				<div class="tour-grid">
-					<?php foreach ($data["packages"] as $package): ?>
+					<?php foreach ($data["packages"] as $index => $package): ?>
+						<?php $routeTitle = $routeTitles[$index % count($routeTitles)]; ?>
 						<div class="tour-card">
 							<div class="badge"><?php echo htmlentities($package->PackageType); ?></div>
 
 							<div class="tour-card__media">
 								<img src="<?php echo BASE_URL; ?>admin/packageimages/<?php echo htmlentities($package->PackageImage); ?>"
-									alt="<?php echo htmlentities($package->PackageName); ?>">
+									alt="<?php echo htmlentities($routeTitle); ?>">
 
 								<div class="tour-card__duration">
 									<i class="fas fa-calendar-alt"></i>
@@ -125,7 +135,7 @@
 									<span>Loại gói: <?php echo htmlentities($package->PackageType); ?></span>
 								</div>
 
-								<h3 class="tour-card__title"><?php echo htmlentities($package->PackageName); ?></h3>
+								<h3 class="tour-card__title"><?php echo htmlentities($routeTitle); ?></h3>
 								<p class="tour-card__desc"><?php echo htmlentities($package->PackageFetures); ?></p>
 
 								<div class="tour-card__footer">
