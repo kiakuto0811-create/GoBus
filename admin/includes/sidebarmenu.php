@@ -4,9 +4,9 @@
 	<nav class="admin-nav">
 		<a href="<?php echo BASE_URL; ?>admin/dashboard.php" class="<?php echo $activePage==='dashboard' ? 'is-active' : ''; ?>"><i class="fa fa-dashboard"></i> Bảng điều khiển</a>
 
-		<a href="<?php echo BASE_URL; ?>admin/manage-packages.php" class="<?php echo $activePage==='manage-packages' ? 'is-active' : ''; ?>"><i class="fa fa-list"></i> Quản lý gói tour</a>
+		<a href="<?php echo BASE_URL; ?>admin/manage-packages.php" class="<?php echo $activePage==='manage-packages' ? 'is-active' : ''; ?>"><i class="fa fa-list"></i> Quản lý tuyến xe</a>
 		<a href="<?php echo BASE_URL; ?>admin/manage-users.php" class="<?php echo $activePage==='manage-users' ? 'is-active' : ''; ?>"><i class="fa fa-users"></i> Quản lý người dùng</a>
-		<a href="<?php echo BASE_URL; ?>admin/manage-bookings.php" class="<?php echo $activePage==='manage-bookings' ? 'is-active' : ''; ?>"><i class="fa fa-book"></i> Quản lý đặt tour</a>
+		<a href="<?php echo BASE_URL; ?>admin/manage-bookings.php" class="<?php echo $activePage==='manage-bookings' ? 'is-active' : ''; ?>"><i class="fa fa-book"></i> Quản lý đặt vé</a>
 
 		<a href="<?php echo BASE_URL; ?>admin/manage-pages.php" class="<?php echo $activePage==='manage-pages' ? 'is-active' : ''; ?>"><i class="fa fa-file"></i> Trang nội dung</a>
 	</nav>
