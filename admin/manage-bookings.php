@@ -39,8 +39,8 @@ include('includes/layout-start.php');
 					<tr>
 						<th>Mã (#ID)</th>
 						<th>Khách hàng</th>
-                        <th>Tuyến xe</th>
-                        <th>Khởi hành</th>
+						<th>Tuyến xe</th>
+						<th>Ngày yêu cầu</th>
 						<th>Tổng tiền</th>
 						<th>Trạng thái</th>
 						<th>Thao tác</th>
@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <tr>
                     <td><strong>${escapeHtml(b.BookingCode)}</strong><br><small>#${escapeHtml(b.BookingId)}</small></td>
                     <td>${escapeHtml(b.UserName)}<br><small>${escapeHtml(b.UserEmail)}</small></td>
-                    <td>${escapeHtml(b.RouteName || 'Chưa có chuyến')}<br><small>${Number(b.SeatCount || 0)} ghế</small></td>
+                    <td>${escapeHtml(b.RouteName || 'Chưa có tuyến')}<br><small>${Number(b.PassengerCount || 0)} hành khách${Number(b.SeatCount || 0) ? `, ${Number(b.SeatCount)} ghế đã xếp` : ', chưa xếp ghế'}</small></td>
                     <td>${escapeHtml(b.DepartureFormatted || 'Chưa xếp chuyến')}</td>
                     <td>${new Intl.NumberFormat('vi-VN').format(Number(b.TotalAmount || 0))} VND</td>
                     <td>
