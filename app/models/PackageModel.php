@@ -3,6 +3,18 @@
 require_once(ROOT . '/core/Model.php');
 
 class PackageModel extends Model {
+    private const ROUTE_TITLES = [
+        201 => 'Hà Nội - Thanh Hóa',
+        202 => 'Hà Nội - Thành phố Hồ Chí Minh',
+        203 => 'Hà Nội - Nghệ An',
+        204 => 'Hà Nội - Bắc Ninh',
+        205 => 'Hà Nội - Nam Định'
+    ];
+
+    public function getRouteTitles() {
+        return self::ROUTE_TITLES;
+    }
+
     public function getFeaturedPackages($limit = 4) {
         $limit = (int)$limit;
         $sql = "SELECT * FROM tbltourpackages ORDER BY rand() LIMIT " . $limit;
@@ -47,7 +59,12 @@ class PackageModel extends Model {
     public function getFilteredPackages($keyword, $type, $price) {
         $sql = "SELECT * FROM tbltourpackages WHERE 1=1";
         if($keyword !== '') {
-            $sql .= " AND (PackageName LIKE :keyword1 OR PackageLocation LIKE :keyword2)";
+            $routeCase = 'CASE PackageId';
+            foreach (self::ROUTE_TITLES as $packageId => $routeTitle) {
+                $routeCase .= ' WHEN ' . (int)$packageId . ' THEN ' . $this->db->quote($routeTitle);
+            }
+            $routeCase .= " ELSE '' END";
+            $sql .= " AND ($routeCase LIKE :route_keyword)";
         }
         if($type !== '') {
             $sql .= " AND PackageType = :type";
@@ -64,8 +81,7 @@ class PackageModel extends Model {
         $query = $this->db->prepare($sql);
         if($keyword !== '') {
             $likeKeyword = "%".$keyword."%";
-            $query->bindParam(':keyword1', $likeKeyword, PDO::PARAM_STR);
-            $query->bindParam(':keyword2', $likeKeyword, PDO::PARAM_STR);
+            $query->bindParam(':route_keyword', $likeKeyword, PDO::PARAM_STR);
         }
         if($type !== '') {
             $query->bindParam(':type', $type, PDO::PARAM_STR);
