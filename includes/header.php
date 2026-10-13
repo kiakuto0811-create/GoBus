@@ -12,7 +12,7 @@ window.BASE_API_URL = '<?php echo rtrim(BASE_URL, "/"); ?>/api/';
 	<div class="nav-bar">
 		<div class="container nav-bar__content">
 			<!-- Logo -->
-			<a class="brand" href="<?php echo BASE_URL; ?>">GoTravel</a>
+			<a class="brand" href="<?php echo BASE_URL; ?>">GoBus</a>
 
 			<!-- Hamburger (mobile) -->
 			<button class="nav-toggle" type="button" aria-label="Mở menu" aria-expanded="false">
@@ -25,7 +25,7 @@ window.BASE_API_URL = '<?php echo rtrim(BASE_URL, "/"); ?>/api/';
 			<nav class="site-nav" id="siteNav">
 				<a href="<?php echo BASE_URL; ?>">Trang chủ</a>
 				<a href="<?php echo BASE_URL; ?>page/aboutus">Giới thiệu</a>
-				<a href="<?php echo BASE_URL; ?>package">Gói du lịch</a>
+				<a href="<?php echo BASE_URL; ?>package">Dịch vụ</a>
 				<a href="<?php echo BASE_URL; ?>page/privacy">Chính sách</a>
 				<a href="<?php echo BASE_URL; ?>page/terms">Điều khoản</a>
 				<a href="<?php echo BASE_URL; ?>issue" id="nav-link-issue" style="display:none;">Yêu cầu hỗ trợ</a>

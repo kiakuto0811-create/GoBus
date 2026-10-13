@@ -487,31 +487,18 @@ section+section {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url('../../admin/images/nentour.jpg');
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-size: cover;
+  background-color: #103b3a;
+  background-image:
+    linear-gradient(135deg, transparent 0 66%, rgba(242, 155, 75, 0.14) 66% 66.3%, transparent 66.3%),
+    linear-gradient(35deg, transparent 0 74%, rgba(225, 242, 236, 0.1) 74% 74.3%, transparent 74.3%);
   z-index: 0;
-  transition: transform 6s ease;
 }
 
-.hero:hover::before {
-  transform: scale(1.03);
-}
-
-/* Gradient fade nhẹ chỉ ở phần dưới ảnh */
 .hero::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(248, 249, 250, 0) 0%,
-    rgba(248, 249, 250, 0) 68%,
-    rgba(248, 249, 250, 0.2) 84%,
-    rgba(248, 249, 250, 0.5) 94%,
-    rgba(248, 249, 250, 0.7) 100%
-  );
+  background: linear-gradient(180deg, rgba(8, 35, 36, 0.18), rgba(8, 35, 36, 0.72));
   z-index: 1;
 }
 
@@ -550,10 +537,14 @@ section+section {
 .hero__content > p:first-child {
   font-size: 0.95rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--teal-highlight);
   margin-bottom: 0.75rem;
+}
+
+.hero__content > p:first-child i {
+  margin-right: 0.4rem;
 }
 
 .hero__content h1 {

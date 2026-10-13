@@ -3,8 +3,8 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>GoTravel | Trang chủ</title>
-	<meta name="description" content="Đặt tour du lịch nhanh chóng, quản lý lịch trình và nhận hỗ trợ 24/7 cùng GoTravel.">
+	<title>GoBus | Đặt vé xe khách</title>
+	<meta name="description" content="Tìm kiếm dịch vụ cho hành trình của bạn và theo dõi thông tin đặt chỗ trên GoBus.">
 
 	<link rel="stylesheet" href="<?php echo BASE_URL; ?>public/css/style.css?v=5.0">
 	<link rel="stylesheet" href="<?php echo BASE_URL; ?>public/css/modern-tour-cards.css?v=1.0">
@@ -15,18 +15,18 @@
 	<link rel="stylesheet" href="<?php echo BASE_URL; ?>public/css/pagination.css?v=2.0">
 </head>
 <body>
-<!-- Trang chủ GoTravel — TourDuLich -->
+<!-- Trang chủ GoBus -->
 <?php include ROOT . "/includes/header.php"; ?>
 <main>
 	<section class="hero">
 		<div class="container hero__grid">
 			<div class="hero__content">
-				<p>GoTravel &mdash; Trải nghiệm đích thực</p>
-				<h1>Khám Phá <span class="hero-highlight">Việt Nam</span></h1>
-				<p>Tìm kiếm những tour du lịch tuyệt vời nhất cho kỳ nghỉ của bạn.</p>
+				<p><i class="fas fa-bus"></i> GoBus &mdash; Sẵn sàng cho hành trình mới</p>
+				<h1>Đặt vé xe khách <span class="hero-highlight">dễ dàng</span></h1>
+				<p>Tìm lựa chọn phù hợp, xem thông tin rõ ràng và quản lý đặt chỗ tại một nơi.</p>
 			</div>
 
-			<!-- Hero Search Bar -->
+			<!-- Current search uses the existing service catalogue. -->
 			<form class="hero-search-bar" action="<?php echo BASE_URL; ?>package" method="get">
 				<!-- Keyword field -->
 				<div class="hero-search-field">
@@ -35,17 +35,17 @@
 						<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
 					</svg>
 					<input type="text" name="keyword" id="hero-keyword"
-						   placeholder="Từ khóa (ví dụ: Sapa, biển...)">
+							   placeholder="Tìm theo điểm đến hoặc từ khóa">
 				</div>
 
-				<!-- Loại gói tour field -->
+				<!-- Service type filter -->
 				<div class="hero-search-field">
 					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 						<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
 						<circle cx="12" cy="10" r="3"></circle>
 					</svg>
 					<select name="type" id="hero-type">
-						<option value="">Loại gói tour</option>
+						<option value="">Loại dịch vụ</option>
 						<?php foreach($data['types'] as $type): ?>
 							<option value="<?php echo htmlentities($type->PackageType); ?>">
 								<?php echo htmlentities($type->PackageType); ?>
@@ -60,7 +60,7 @@
 						<circle cx="11" cy="11" r="8"></circle>
 						<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
 					</svg>
-					Tìm kiếm
+					Tìm dịch vụ
 				</button>
 			</form>
 
@@ -73,21 +73,21 @@
 	<section class="section">
 		<div class="container">
 			<div class="section__header">
-				<h2>GoTravel có gì khác biệt?</h2>
-				<p class="link-muted">Tập trung vào trải nghiệm tối giản và thông tin rõ ràng.</p>
+				<h2>Mọi thông tin hành trình, gọn trong một nơi</h2>
+				<p class="link-muted">Bắt đầu tìm kiếm, xem lựa chọn và theo dõi thông tin đặt chỗ.</p>
 			</div>
 			<div class="features-grid">
 				<article class="feature-card">
-					<h4>Quy trình 3 bước</h4>
-					<p>Chọn tour, chọn ngày, xác nhận. Mọi biểu mẫu đều ngắn gọn và dễ đọc.</p>
+					<h4>Tìm lựa chọn phù hợp</h4>
+					<p>Lọc danh mục theo từ khóa và loại dịch vụ để bắt đầu hành trình.</p>
 				</article>
 				<article class="feature-card">
-					<h4>Quản lý lịch sử</h4>
-					<p>Theo dõi mọi đặt chỗ, trạng thái và yêu cầu hỗ trợ tại một nơi duy nhất.</p>
+					<h4>Theo dõi đặt chỗ</h4>
+					<p>Xem lại thông tin tài khoản, lịch sử đặt chỗ và trạng thái xử lý.</p>
 				</article>
 				<article class="feature-card">
-					<h4>Hỗ trợ 24/7</h4>
-					<p>Đội ngũ phản hồi nhanh qua biểu mẫu hỗ trợ tích hợp ngay trong giao diện.</p>
+					<h4>Hỗ trợ khi cần</h4>
+					<p>Gửi yêu cầu hỗ trợ trực tiếp từ website khi cần được giải đáp.</p>
 				</article>
 			</div>
 		</div>
@@ -96,8 +96,8 @@
 	<section class="section">
 		<div class="container">
 			<div class="section__header">
-				<h2>Tour nổi bật</h2>
-				<a href="<?php echo BASE_URL; ?>package">Xem tất cả</a>
+				<h2>Dịch vụ hiện có</h2>
+				<a href="<?php echo BASE_URL; ?>package">Xem danh mục</a>
 			</div>
 			<?php if (count($data["packages"])): ?>
 				<div class="tour-grid">
@@ -179,25 +179,8 @@
 				</div>
 				<?php endif; ?>
 			<?php else: ?>
-				<div class="empty-state">Chưa có tour nào. Hãy quay lại sau nhé!</div>
+				<div class="empty-state">Danh mục hiện chưa có dịch vụ nào.</div>
 			<?php endif; ?>
-		</div>
-	</section>
-
-	<section class="section">
-		<div class="container stats-grid">
-			<div class="stat-card">
-				<h3>1.200+</h3>
-				<p>Khách hàng đặt tour mỗi tháng</p>
-			</div>
-			<div class="stat-card">
-				<h3>98%</h3>
-				<p>Tỷ lệ phản hồi yêu cầu trong 2 giờ</p>
-			</div>
-			<div class="stat-card">
-				<h3>4.8/5</h3>
-				<p>Mức độ hài lòng trên toàn hệ thống</p>
-			</div>
 		</div>
 	</section>
 </main>
