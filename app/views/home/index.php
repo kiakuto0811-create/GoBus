@@ -118,25 +118,15 @@
 							<div class="tour-card__media">
 								<img src="<?php echo BASE_URL; ?>admin/packageimages/<?php echo htmlentities($package->PackageImage); ?>"
 									alt="<?php echo htmlentities($routeTitle); ?>">
-
-								<div class="tour-card__duration">
-									<i class="fas fa-calendar-alt"></i>
-									<span><?php echo htmlentities($package->TourDuration); ?></span>
-								</div>
 							</div>
 
 							<div class="tour-card__content">
-								<div class="tour-card__location">
-									<i class="fas fa-map-marker-alt"></i>
-									<span><?php echo htmlentities($package->PackageLocation); ?></span>
-								</div>
 								<div class="tour-card__location">
 									<i class="fas fa-tag"></i>
 									<span>Loại gói: <?php echo htmlentities($package->PackageType); ?></span>
 								</div>
 
 								<h3 class="tour-card__title"><?php echo htmlentities($routeTitle); ?></h3>
-								<p class="tour-card__desc"><?php echo htmlentities($package->PackageFetures); ?></p>
 
 								<div class="tour-card__footer">
 									<div>
