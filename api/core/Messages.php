@@ -34,7 +34,7 @@ class Messages {
     // --- Booking ---
     const BOOKING_FETCH_SUCCESS = "Lấy danh sách đặt tour thành công";
     const BOOKING_DETAIL_SUCCESS = "Lấy chi tiết đặt tour thành công";
-    const BOOKING_SUCCESS = "Đặt tour thành công";
+    const BOOKING_SUCCESS = "Gửi yêu cầu đặt vé thành công";
     const BOOKING_UPDATE_SUCCESS = "Cập nhật trạng thái đặt tour thành công";
     const BOOKING_CANCEL_SUCCESS = "Hủy đặt tour thành công";
     const BOOKING_NOT_FOUND = "Đơn đặt tour không tồn tại";
