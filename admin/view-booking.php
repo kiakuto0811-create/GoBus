@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <td>${new Intl.NumberFormat('vi-VN').format(Number(seat.SeatPrice || 0))} VND</td>
                 </tr>
             `).join('')
-            : '<tr><td colspan="4">Chưa có thông tin ghế.</td></tr>';
+            : `<tr><td colspan="4">Yêu cầu cho ${Number(b.PassengerCount || 0)} hành khách, chưa xếp xe hoặc ghế.</td></tr>`;
 
         container.innerHTML = `
             <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: flex-start;">
@@ -80,11 +80,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     
                     <h3 style="margin-bottom:1rem; margin-top:2rem; border-bottom:1px solid #eee; padding-bottom:.5rem;">Thông tin chuyến xe</h3>
                     <table class="table-details">
-                        <tr><th>Tuyến:</th><td>${escapeHtml(b.Origin)} - ${escapeHtml(b.Destination)}</td></tr>
-                        <tr><th>Biển số xe:</th><td>${escapeHtml(b.BusPlate)}</td></tr>
-                        <tr><th>Loại xe:</th><td>${escapeHtml(b.BusType)}</td></tr>
-                        <tr><th>Khởi hành:</th><td>${escapeHtml(b.DepartureFormatted)}</td></tr>
-                        <tr><th>Dự kiến đến:</th><td>${escapeHtml(b.ArrivalFormatted)}</td></tr>
+                        <tr><th>Tuyến:</th><td>${escapeHtml(b.Origin || 'Chưa có')} - ${escapeHtml(b.Destination || 'Chưa có')}</td></tr>
+                        <tr><th>Biển số xe:</th><td>${escapeHtml(b.BusPlate || 'Chưa xếp xe')}</td></tr>
+                        <tr><th>Loại xe:</th><td>${escapeHtml(b.BusType || 'Chưa xếp xe')}</td></tr>
+                        <tr><th>Ngày khởi hành:</th><td>${escapeHtml(b.DepartureFormatted || 'Chưa xác định giờ chạy')}</td></tr>
+                        <tr><th>Dự kiến đến:</th><td>${escapeHtml(b.ArrivalFormatted || 'Chưa xác định')}</td></tr>
+                        <tr><th>Số hành khách:</th><td>${Number(b.PassengerCount || 0)}</td></tr>
                         <tr><th>Số ghế:</th><td>${Number(b.SeatCount || 0)}</td></tr>
                         <tr><th>Tổng tiền:</th><td><strong>${new Intl.NumberFormat('vi-VN').format(Number(b.TotalAmount || 0))} VND</strong></td></tr>
                     </table>
