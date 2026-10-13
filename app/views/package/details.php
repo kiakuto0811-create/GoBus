@@ -57,7 +57,7 @@
 						</ul>
 					</section>
 					<section class="card">
-						<h3>Đặt tour</h3>
+						<h3>Yêu cầu đặt vé xe</h3>
 						<form id="booking-form" class="form-stack">
 							<input type="hidden" id="package-id" name="packageId" value="<?php echo htmlentities($data["package"]->PackageId); ?>">
 							<div class="form-group">
@@ -65,7 +65,7 @@
 								<input type="date" id="departuredate" name="departuredate" required>
 							</div>
 							<div class="form-group">
-								<label for="numberofpeople">Số người</label>
+								<label for="numberofpeople">Số hành khách</label>
 								<input type="number" id="numberofpeople" name="numberofpeople" min="1" max="100" value="1" required>
 							</div>
 							<div class="form-group">
@@ -73,7 +73,7 @@
 								<textarea id="comment" name="comment" placeholder="Nêu thêm yêu cầu cụ thể"></textarea>
 							</div>
 							<div id="booking-alert" class="alert" style="display:none; margin-top:10px;"></div>
-							<button type="submit" id="btn-book-tour" class="btn">Đặt tour</button>
+							<button type="submit" id="btn-book-tour" class="btn">Gửi yêu cầu đặt vé</button>
 						</form>
 					</section>
 				</div>
