@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const btnBook = document.getElementById('btn-book-tour');
     
     if (!token) {
-        btnBook.textContent = 'Đăng nhập để đặt tour';
+        btnBook.textContent = 'Đăng nhập để đặt vé';
         btnBook.classList.remove('btn');
         btnBook.classList.add('btn-ghost');
         btnBook.type = 'button';
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', function() {
             alertBox.innerHTML = `<strong>Lỗi:</strong> Có lỗi xảy ra, vui lòng thử lại sau.`;
             alertBox.style.display = 'block';
         } finally {
-            btnBook.textContent = 'Đặt tour';
+            btnBook.textContent = 'Gửi yêu cầu đặt vé';
             btnBook.disabled = false;
         }
     });
