@@ -1,172 +1,110 @@
-# GoTravel Bus Booking
+# GoBus - Hệ thống đặt vé xe khách
 
-Dự án này là phiên bản chuyển đổi từ hệ thống du lịch sang hệ thống đặt vé xe khách theo mô hình web bán vé trực tuyến. Mục tiêu chính là quản lý tuyến đường, xe, chuyến đi, chỗ ngồi và đặt vé cho khách hàng với giao diện web quản trị và giao diện người dùng đơn giản, dễ mở rộng.
+GoBus là ứng dụng web hỗ trợ hành khách tra cứu tuyến xe và gửi yêu cầu đặt vé trực tuyến. Quản trị viên có thể quản lý tuyến xe, theo dõi booking và cập nhật trạng thái xử lý.
 
-## 1. Tổng quan
+## Tổng quan
 
-Hệ thống đang phát triển theo hướng MVC PHP với:
-- Frontend: HTML, CSS, JavaScript, template PHP
-- Backend: PHP + PDO
-- Database: MySQL / MariaDB
-- Auth: JWT + session
-- Cấu trúc dự án: MVC + API controller riêng
+Ứng dụng được xây dựng theo mô hình MVC bằng PHP:
 
-Dự án vẫn giữ lại cấu trúc ban đầu của hệ thống du lịch nhưng đã bổ sung các bảng dữ liệu mới cho mô hình đặt vé xe:
-- `bus_routes`
-- `buses`
-- `bus_seats`
-- `bus_trips`
-- `bus_bookings`
-- `bus_booking_seats`
-- `bus_payments`
+- Giao diện: HTML, CSS, JavaScript và PHP templates
+- Backend: PHP, PDO và REST API
+- Cơ sở dữ liệu: MySQL / MariaDB
+- Xác thực: JWT và session
 
-## 2. Tính năng chính
+Dữ liệu vé xe được tổ chức qua các bảng `bus_routes`, `buses`, `bus_seats`, `bus_trips`, `bus_bookings`, `bus_booking_seats` và `bus_payments`.
+
+## Chức năng
+
+### Hành khách
+
+- Xem các tuyến xe và tìm tuyến theo điểm đến
+- Gửi yêu cầu đặt vé theo ngày khởi hành và số hành khách
+- Theo dõi trạng thái yêu cầu trong khu vực tài khoản
 
 ### Quản trị viên
-- Quản lý tuyến đường (điểm đi, điểm đến)
-- Quản lý xe khách / nhà xe
-- Quản lý chuyến đi theo tuyến và thời gian
-- Xem danh sách đặt vé
-- Xem chi tiết booking
-- Cập nhật trạng thái booking
-- Ghi chú admin cho đơn hàng
 
-### Khách hàng
-- Tìm kiếm chuyến đi theo điểm đi - điểm đến
-- Chọn chuyến và ghế ngồi
-- Đặt vé
-- Xem thông tin đơn hàng
-- Quản lý liên hệ và xác nhận thanh toán
+- Thêm tuyến xe và bật/tắt tuyến
+- Xem danh sách và chi tiết yêu cầu đặt vé
+- Cập nhật trạng thái booking và ghi chú quản trị
+- Theo dõi tổng quan booking, tuyến, xe và chuyến
 
-## 3. Công nghệ sử dụng
+Tìm chuyến theo giờ chạy, quản lý lịch xe, chọn ghế và thanh toán trực tuyến là các chức năng đang tiếp tục phát triển. Yêu cầu đặt vé hiện tại chưa được gán xe hoặc ghế.
+
+## Công nghệ
 
 - PHP 8.x
 - MySQL / MariaDB
 - Apache / XAMPP
 - Composer
 - Firebase JWT
-- PDO, prepared statements
-- MVC architecture
+- PDO và prepared statements
 
-## 4. Cấu trúc thư mục
+## Cấu trúc dự án
 
 ```text
 .
 ├── admin/                  # giao diện quản trị
-├── api/                    # API backend
-│   ├── controllers/
-│   ├── core/
-│   └── models/
-├── app/                    # app frontend MVC
-│   ├── controllers/
-│   ├── models/
-│   └── views/
-├── core/                   # core framework
-├── database.sql            # schema cũ của dự án gốc
-├── database/
-│   └── migrations/         # migration cho bus ticketing
-├── public/                 # entry point web
-├── includes/               # config chung
+├── api/                    # REST API và controllers
+├── app/                    # controllers, models và views
+├── core/                   # thành phần MVC dùng chung
+├── database.sql            # schema cơ sở dữ liệu nền
+├── database/migrations/    # schema bổ sung cho đặt vé xe
+├── includes/               # cấu hình và thành phần giao diện
+├── public/                 # entry point, CSS và JavaScript
 ├── composer.json
-├── Dockerfile
-├── docker-compose.yml
-├── index.php
-├── readme.md
-└── vendor/                 # thư viện Composer
+└── composer.lock
 ```
 
-## 5. Cài đặt môi trường
+## Cài đặt và chạy local
 
 ### Yêu cầu
-- XAMPP / WAMP / PHP + MySQL
-- Composer
-- Apache hoặc PHP built-in server
 
-### Bước 1: Clone project
+- XAMPP hoặc môi trường PHP + MySQL/MariaDB tương đương
+- Composer
+- Apache có bật `mod_rewrite` và cho phép `.htaccess`
+
+### Cài đặt
 
 ```bash
 git clone <repo-url>
-cd tourdulich-main
-```
-
-### Bước 2: Cài đặt dependency
-
-```bash
+cd GoBus
 composer install
 ```
 
-### Bước 3: Khởi động MySQL và Apache
-
-- Mở XAMPP
-- Start Apache
-- Start MySQL
-
-### Bước 4: Import database
-
-- Import file `database.sql` vào database `webdulich`
-- Sau đó chạy các migration trong thư mục `database/migrations/` nếu cần bổ sung schema mới cho đặt vé xe
-
-Các file migration quan trọng:
-- `database/migrations/001_bus_ticketing.sql`
-- `database/migrations/002_bus_booking_admin_notes.sql`
-
-## 6. Chạy ứng dụng
-
-### Local trên XAMPP
-
-- Copy thư mục dự án vào `htdocs`
-- Truy cập:
+1. Tạo database tên `webdulich`.
+2. Import `database.sql`.
+3. Chạy lần lượt các migration trong `database/migrations/`:
+   - `001_bus_ticketing.sql`
+   - `002_bus_booking_admin_notes.sql`
+   - `003_bus_booking_requests.sql`
+4. Cấu hình kết nối database trong môi trường chạy. Mặc định local là `localhost`, user `root`, mật khẩu rỗng, database `webdulich`.
+5. Đặt dự án trong `C:\xampp\htdocs\tour1` hoặc tạo junction `tour1` trỏ tới thư mục dự án. Bật Apache và MySQL, sau đó truy cập:
 
 ```text
-http://localhost/tourdulich-main/public/
+http://localhost/tour1/
 ```
 
-Nếu đang chạy trong thư mục gốc khác, điều chỉnh đường dẫn tương ứng.
+Nếu dùng tên thư mục khác, thay `tour1` trong URL bằng tên thư mục đó.
 
-## 7. Tài khoản mặc định
+## Tài khoản quản trị
 
-Dự án gốc vẫn có dữ liệu admin cũ từ hệ thống tour du lịch. Trong phiên bản hiện tại, hệ thống đã hỗ trợ login admin tương thích với password legacy để vẫn chạy ổn định trên dữ liệu cũ.
+Đăng nhập bằng tài khoản quản trị được cấu hình trong database của môi trường đang chạy. Không dùng tài khoản mẫu trên môi trường công khai.
 
-Tài khoản admin thường dùng:
-- Username: `admin`
-- Password: `admin`
-
-## 8. Lưu ý kỹ thuật
-
-- Dự án này đang trong quá trình chuyển đổi từ mô hình du lịch sang mô hình đặt vé xe.
-- Không nên xóa dữ liệu cũ quá sớm vì nhiều component vẫn còn dùng schema `tour` cũ.
-- Các mô hình mới được bổ sung theo kiểu additive để đảm bảo hệ thống không bị vỡ.
-- Đối với feature tối ưu, cần tiếp tục hoàn thiện các phần:
-  1. Quản lý tuyến đường
-  2. Quản lý xe và chuyến đi
-  3. Tìm kiếm chuyến đi phía khách hàng
-  4. Chọn ghế và đặt vé
-  5. Thanh toán và xác nhận đặt chỗ
-
-## 9. Môi trường phát triển khuyến nghị
-
-Nên dùng:
-- XAMPP trên Windows hoặc Linux
-- PHP 8.x
-- MySQL 8 / MariaDB 10.4+
-- Browser Chrome / Edge
-
-## 10. Ghi chú
-
-README này đang được cập nhật để phản ánh đúng hướng phát triển của dự án: từ hệ thống du lịch sang ứng dụng đặt vé xe khách, nhưng vẫn giữ lại cấu trúc cũ để tương thích với phần mềm quản trị và API hiện có.
-
-## 11. Một số lệnh hữu ích
+## Kiểm tra PHP
 
 ```bash
-# Kiểm tra syntax PHP
 php -l api/controllers/AuthController.php
+php -l api/controllers/UserBookingController.php
 php -l api/controllers/AdminBookingController.php
-
-# Kiểm tra Git status
-git status
-
-# Commit thay đổi
-git add .
-git commit -m "feat: update bus booking flow"
 ```
 
+## Quy trình Git
+
+Stage riêng các file thuộc thay đổi và kiểm tra trước khi commit:
+
+```bash
+git status --short
+git add <file-path>
+git diff --cached --check
+git commit -m "type(scope): describe change"
+```
